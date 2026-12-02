@@ -393,7 +393,7 @@ fn capture_keybind(app: &mut App, key: KeyEvent) {
         app.keybind_message = Some(format!(
             "'{}' is already bound to '{}'",
             spec.display(),
-            other.label()
+            other.label(),
         ));
         return;
     }
@@ -402,11 +402,16 @@ fn capture_keybind(app: &mut App, key: KeyEvent) {
 
     if action.default_spec() == spec {
         app.settings.set_keybind(action, None);
-        app.keybind_message = Some(format!("'{}' restored to default ({})", action.label(), spec_str));
+        app.keybind_message = Some(format!(
+            "'{}' restored to default ({})",
+            action.label(),
+            spec_str
+        ));
     } else {
         app.settings.set_keybind(action, Some(spec_str.clone()));
         app.keybind_message = Some(format!("'{}' bound to {}", action.label(), spec_str));
     }
+
     let _ = app.settings.save();
     app.keybind_capture = None;
 }

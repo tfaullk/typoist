@@ -55,10 +55,16 @@ pub fn build_test_lines(test: &TypingTest, theme: &Theme, max_cols: usize) -> Ve
             col = 0;
         }
 
-        current.push(Span::styled(display_char.to_string(), style));
         let width = unicode_width::UnicodeWidthChar::width(display_char)
             .unwrap_or(1)
             .max(1);
+
+        if *ch != ' ' && !current.is_empty() && col + width > max_cols {
+            lines.push(Line::from(std::mem::take(&mut current)));
+            col = 0;
+        }
+
+        current.push(Span::styled(display_char.to_string(), style));
         col += width;
     }
 

@@ -31,6 +31,8 @@ pub struct Settings {
     pub show_countdown: bool,
     pub cursor_style: CursorStyle,
     pub show_wpm_graph: bool,
+    #[serde(skip)]
+    pub no_save: bool,
     #[serde(default)]
     pub personal_bests: HashMap<String, f64>,
     #[serde(default)]
@@ -68,6 +70,7 @@ impl Default for Settings {
             show_countdown: true,
             cursor_style: CursorStyle::Block,
             show_wpm_graph: true,
+            no_save: false,
             personal_bests: HashMap::new(),
             keybinds: HashMap::new(),
             steno_chord_timeout_ms: default_chord_timeout(),
@@ -87,6 +90,9 @@ impl Settings {
     }
 
     pub fn save(&self) -> Result<()> {
+        if self.no_save {
+            return Ok(());
+        }
         paths::ensure_config_dir()?;
         let path = paths::settings_file();
 

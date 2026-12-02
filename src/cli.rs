@@ -47,9 +47,9 @@ impl CliArgs {
             word_set: None,
             mode: None,
             import_theme: None,
+            no_save: false,
             list_themes: false,
             list_word_sets: false,
-            no_save: false,
             update: false,
             check_update: false,
             export_pb: None,
@@ -82,9 +82,9 @@ impl CliArgs {
                         None => None,
                     }
                 }
+                "--no-save" => out.no_save = true,
                 "--list-themes" => out.list_themes = true,
                 "--list-word-sets" => out.list_word_sets = true,
-                "--no-save" => out.no_save = true,
                 "--import-theme" => {
                     out.import_theme = args.next().map(PathBuf::from);
                 }
@@ -105,7 +105,6 @@ impl CliArgs {
                 _ => {}
             }
         }
-
         // import runs before the tui opens, it's a one-shot thing
         if let Some(path) = &out.import_theme {
             if let Err(e) = themes::import_theme(path) {
@@ -236,6 +235,7 @@ impl CliArgs {
 
     // only the flags that were actually passed get written into settings
     pub fn apply_to(self, mut s: Settings) -> Settings {
+        s.no_save = self.no_save;
         if let Some(t) = self.theme {
             s.theme = t;
         }

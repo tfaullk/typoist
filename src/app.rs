@@ -322,9 +322,16 @@ impl App {
             .join("\n");
         let typed: String = strokes
             .iter()
-            .map(|s| s.expected.as_str())
+            .map(|s| s.actual.as_str())
             .collect::<Vec<_>>()
             .join("\n");
+
+
+        let word_set = if crate::engine::steno::load_custom_prompts().is_some() {
+            "steno:custom".to_string()
+        } else {
+            "steno:builtin".to_string()  
+        };
 
         let elapsed_secs = self.steno.stats.elapsed.as_secs_f64().max(1e-9);
         let raw_wpm = (self.steno.stroke_count as f64 / 5.0) / (elapsed_secs / 60.0);
@@ -333,7 +340,7 @@ impl App {
             schema: crate::verify::record::SCHEMA,
             version: env!("CARGO_PKG_VERSION").to_string(),
             mode: format!("steno {}", self.steno.total_prompts()),
-            word_set: "steno".to_string(),
+            word_set,
             target,
             typed,
             elapsed_ms: self.steno.stats.elapsed.as_millis() as u64,

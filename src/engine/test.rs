@@ -234,7 +234,9 @@ impl TypingTest {
         self.sample_if_due();
 
         if let TestMode::Time(secs) = self.mode {
-            if self.stats.elapsed.as_secs() >= secs {
+            let limit = Duration::from_secs(secs);
+            if self.stats.elapsed >= limit {
+                self.stats.elapsed = limit;
                 self.finish();
             }
         }

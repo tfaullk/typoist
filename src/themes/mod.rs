@@ -253,9 +253,7 @@ fn ensure_theme_files() -> Result<()> {
         let path = dir.join(filename);
 
         let restore = match fs::read_to_string(&path) {
-            Ok(existing) => {
-                toml::from_str::<Theme>(&existing).is_err()
-            }
+            Ok(existing) => parse_theme(&existing, &path).is_err(),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
             Err(error) => return Err(error.into()),
         };

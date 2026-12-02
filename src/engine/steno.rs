@@ -135,9 +135,9 @@ impl StenoTest {
             self.index += 1;
             if self.index >= self.prompts.len() {
                 self.finish();
-            } else {
-                self.stats.incorrect_keystrokes += 1;
             }
+        } else {
+            self.stats.incorrect_keystrokes += 1;
         }
 
         if let Some(started) = self.started_at {

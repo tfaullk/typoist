@@ -234,7 +234,7 @@ pub fn run_update(check_only: bool) -> Result<Option<UpdateOutcome>> {
 
     println!();
     println!(
-        "Downloading {} ({:1} MiB)...",
+        "Downloading {} ({:.1} MiB)...",
         asset.name,
         asset.size as f64 / 1024.0 / 1024.0
     );

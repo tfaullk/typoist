@@ -27,7 +27,7 @@ pub fn split(frame_area: Rect) -> AppLayout {
         .constraints([
             Constraint::Length(3),
             Constraint::Min(5),
-            Constraint::Length(8),
+            Constraint::Length(9),
         ])
         .split(frame_area);
 

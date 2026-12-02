@@ -161,9 +161,10 @@ impl KeySpec {
     }
 
     pub fn from_event(ev: &KeyEvent) -> KeySpec {
+        let relevant = KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SHIFT;
         KeySpec {
             code: ev.code,
-            mods: ev.modifiers,
+            mods: ev.modifiers & relevant,
         }
     }
 }
