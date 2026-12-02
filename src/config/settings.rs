@@ -28,6 +28,7 @@ pub struct Settings {
     pub mode: String,
     pub show_live_wpm: bool,
     pub show_accuracy: bool,
+    pub show_countdown: bool,
     pub cursor_style: CursorStyle,
     pub show_wpm_graph: bool,
     #[serde(default)]
@@ -64,6 +65,7 @@ impl Default for Settings {
             mode: "time 30".into(),
             show_live_wpm: true,
             show_accuracy: true,
+            show_countdown: true,
             cursor_style: CursorStyle::Block,
             show_wpm_graph: true,
             personal_bests: HashMap::new(),

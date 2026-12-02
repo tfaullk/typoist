@@ -127,16 +127,26 @@ impl WordGenerator {
             return Vec::new();
         }
 
-        let mut words: Vec<String> = (0..count)
-            .map(|_| self.pool.choose(&mut self.rng).unwrap().clone())
-            .collect();
+        let mut words: Vec<String> = Vec::with_capacity(count);
+        let mut prev: Option<String> = None;
+
+        for _ in 0..count {
+            let mut pick = self.pool.choose(&mut self.rng).unwrap().clone();
+            if self.pool.len() > 1 {
+                while prev.as_deref() == Some(pick.as_str()) {
+                    pick = self.pool.choose(&mut self.rng).unwrap().clone();
+                }
+            }
+            prev = Some(pick.clone());
+            words.push(pick);
+        }
 
         if self.set.adds_punctuation() {
             for (i, word) in words.iter_mut().enumerate() {
                 if i == 0 || self.rng.gen_bool(0.15) {
                     let mut c = word.chars();
                     if let Some(first) = c.next() {
-                        *word =
+                        *word = 
                             first.to_uppercase().collect::<String>() + c.as_str();
                     }
                 }

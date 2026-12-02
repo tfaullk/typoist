@@ -227,6 +227,7 @@ fn draw_test(f: &mut Frame, app: &App) {
         theme,
         app.settings.show_live_wpm,
         app.settings.show_accuracy,
+        app.settings.show_countdown,
     ));
 
     let help_bind = app.settings.keybind_for(KeyAction::OpenHelp).display();

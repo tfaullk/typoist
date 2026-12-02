@@ -91,6 +91,9 @@ fn dispatch(app: &mut App, action: KeyAction) -> InputAction {
         KeyAction::ToggleAccuracy => {
             app.settings.show_accuracy = !app.settings.show_accuracy;
         }
+        KeyAction::ToggleCountdown => {
+            app.settings.show_countdown = !app.settings.show_countdown;
+        }
         KeyAction::ToggleGraph => {
             app.settings.show_wpm_graph = !app.settings.show_wpm_graph;
         }

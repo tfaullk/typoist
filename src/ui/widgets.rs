@@ -12,7 +12,7 @@ Made with ♥ by tfaullk
 
 */
 
-use crate::engine::{CharState, TypingTest};
+use crate::engine::{CharState, TypingTest, TestStatus};
 use crate::themes::Theme;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -90,6 +90,7 @@ pub fn stat_spans(
     theme: &Theme,
     show_wpm: bool,
     show_acc: bool,
+    show_countdown: bool,
 ) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
     if show_wpm {
@@ -99,15 +100,33 @@ pub fn stat_spans(
                 .fg(theme.accent())
                 .add_modifier(Modifier::BOLD),
         ));
-        spans.push(Span::raw("   "));
+        spans.push(Span::raw("  "));
     }
     if show_acc {
         spans.push(Span::styled(
             format!("{:>4.1}% acc", test.stats.accuracy()),
-            Style::default().fg(theme.accent()), // fixed
+            Style::default().fg(theme.accent()),
         ));
+        spans.push(Span::raw("  "));
     }
-    spans.push(Span::raw("  "));
+    if show_countdown {
+        if let Some(rem) = test.remaining() {
+            let secs_left = rem.as_secs_f64();
+            let urgent = test.status == TestStatus::Running && secs_left <= 5.0;
+            let style = if urgent {
+                Style::default()
+                    .fg(theme.incorrect())
+                    .add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(theme.fg()).add_modifier(Modifier::BOLD)
+            };
+            spans.push(Span::styled(
+                format!("{:.1}s left", secs_left.max(0.0)),
+                style,
+            ));
+            spans.push(Span::raw("  "));
+        }
+    }
     spans.push(Span::styled(
         format!("{:.1}s", test.stats.elapsed.as_secs_f64()),
         Style::default().fg(theme.sub()),

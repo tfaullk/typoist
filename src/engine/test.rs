@@ -67,6 +67,16 @@ pub struct TypingTest {
 }
 
 impl TypingTest {
+    pub fn remaining(&self) -> Option<Duration> {
+        match self.mode {
+            TestMode::Time(secs) => {
+                let total = Duration::from_secs(secs);
+                Some(total.saturating_sub(self.stats.elapsed))
+            }
+            TestMode::Words(_) | TestMode::Quote => None,
+        }
+    }
+
     pub fn new(words: Vec<String>, mode: TestMode) -> Self {
         let target_cache = Self::flatten(&words);
         let total_chars = target_cache.len();
@@ -81,6 +91,49 @@ impl TypingTest {
             last_sample_at: None,
             target_cache,
         }
+    }
+
+    fn skip_word_on_space(&mut self) -> bool {
+        let target = &self.target_cache;
+        if self.cursor >= target.len() || target[self.cursor] == ' ' {
+            return false;
+        }
+
+        let word_start = target[..self.cursor]
+            .iter()
+            .rposition(|&ch| ch == ' ')
+            .map(|idx| idx + 1)
+            .unwrap_or(0)
+            .min(self.typed.len());
+
+        let has_error = self.typed[word_start..self.cursor]
+            .iter()
+            .any(|t| matches!(t.state, CharState::Incorrect | CharState::Extra));
+
+        if !has_error {
+            return false;
+        }
+
+        let mut next_pos = self.cursor;
+        while next_pos < target.len() && target[next_pos] != ' '{
+            next_pos += 1;
+        }
+        if next_pos < target.len() && target[next_pos] == ' ' {
+            next_pos += 1;
+        }
+
+        let skipped = next_pos - self.cursor;
+        for &ch in &target[self.cursor..next_pos] {
+            self.typed.push(TypedChar {
+                actual: ch,
+                state: CharState::Incorrect,
+            });
+        }
+
+        self.cursor = next_pos;
+        self.stats.total_keystrokes += skipped;
+        self.stats.incorrect_keystrokes += skipped;
+        true
     }
 
     fn flatten(words: &[String]) -> Vec<char> {
@@ -114,10 +167,17 @@ impl TypingTest {
         }
         self.start();
 
+        if c == ' ' && self.skip_word_on_space() {
+            self.sample_if_due();
+            if self.cursor >= self.target_cache.len() {
+                self.finish();
+            }
+            return;
+        }
+
         let target = self.target_chars();
         let expected = target.get(self.cursor).copied();
 
-        // typing past the end counts as extra
         let state = match expected {
             Some(e) if e == c => CharState::Correct,
             Some(_) => CharState::Incorrect,
