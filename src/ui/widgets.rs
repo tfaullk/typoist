@@ -26,6 +26,14 @@ pub fn build_test_lines(test: &TypingTest, theme: &Theme, max_cols: usize) -> Ve
     let mut col = 0usize;
     let max_cols = max_cols.max(20);
 
+    let char_at = | idx: usize, ch: char| -> char {
+        if idx < test.typed.len() {
+            test.typed[idx].actual
+        } else {
+            ch
+        }
+    };
+
     for (i, ch) in target.iter().enumerate() {
         let (style, display_char) = if i < test.typed.len() {
             let t = &test.typed[i];
@@ -49,17 +57,36 @@ pub fn build_test_lines(test: &TypingTest, theme: &Theme, max_cols: usize) -> Ve
             (Style::default().fg(theme.pending()), *ch)
         };
 
-        // wrap at word boundaries once we pass ~80 cols, no mid-word cuts
-        if *ch == ' ' && col >= max_cols {
-            lines.push(Line::from(std::mem::take(&mut current)));
-            col = 0;
+        let at_word_start = *ch != ' ' && (i == 0 || target[i - 1] == ' ');
+        if at_word_start && !current.is_empty() {
+            let word_width: usize = target[i..]
+                .iter()
+                .enumerate()
+                .take_while(|(_,c)| **c != ' ')
+                .map(|(offset, c)| {
+                    unicode_width::UnicodeWidthChar::width(char_at(i + offset, *c))
+                        .unwrap_or(1)
+                        .max(1)
+                })
+                .sum();
+
+            if col + word_width > max_cols {
+                lines.push(Line::from(std::mem::take(&mut current)));
+                col = 0;
+            }
         }
 
         let width = unicode_width::UnicodeWidthChar::width(display_char)
             .unwrap_or(1)
             .max(1);
 
-        if *ch != ' ' && !current.is_empty() && col + width > max_cols {
+        if *ch == ' ' {
+            if col + width > max_cols {
+                lines.push(Line::from(std::mem::take(&mut current)));
+                col = 0;
+                continue;
+            }
+        } else if !current.is_empty() && col + width > max_cols {
             lines.push(Line::from(std::mem::take(&mut current)));
             col = 0;
         }
